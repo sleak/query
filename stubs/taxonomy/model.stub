@@ -1,0 +1,22 @@
+<?php
+
+namespace DummyNamespace;
+
+use Sleak\Query\TermEntity;
+
+class DummyTaxonomyName extends TermEntity
+{
+    // Add custom methods here
+    // Example:
+    // public function image(): ?string
+    // {
+    //     $imageId = Acf::getTermField('taxonomy_image', $this->id, $this->taxonomy);
+    //     
+    //     if (empty($imageId)) {
+    //         return null;
+    //     }
+    //     
+    //     return getImageSrcFromId($imageId, 'full');
+    // }
+}
+

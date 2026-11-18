@@ -1,0 +1,69 @@
+{
+    "name": "sleak/query",
+    "type": "package",
+    "description": "WordPress post and term entities, query builders, and flat registration discovery for the Sleak theme.",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Adam Alexandersson",
+            "email": "adam@alexandersson.email"
+        }
+    ],
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../support",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "sleak/support": "1.1.0"
+                }
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Sleak\\Query\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sleak\\Query\\Tests\\": "tests/",
+            "App\\PostTypes\\": "tests/Fixtures/PostTypes/",
+            "App\\Taxonomies\\": "tests/Fixtures/Taxonomies/"
+        }
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/pagination": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "roots/acorn": "^6.0",
+        "sleak/support": "^1.1"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.29",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.8"
+    },
+    "extra": {
+        "acorn": {
+            "providers": [
+                "Sleak\\Query\\QueryServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "analyse": "phpstan analyse",
+        "format": "pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "prefer-stable": true,
+    "minimum-stability": "dev"
+}

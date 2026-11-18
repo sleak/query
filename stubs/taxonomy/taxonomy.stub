@@ -1,0 +1,92 @@
+<?php
+
+namespace DummyNamespace;
+
+use Sleak\Query\Attributes\Entity;
+use Sleak\Query\Registration\Taxonomy;
+
+#[Entity(DummyTaxonomyName::class)]
+class DummyTaxonomyNameTaxonomy extends Taxonomy
+{
+    protected static $taxonomy_slug = 'DummyTaxonomySlug';
+    protected static $object_type = DummyObjectType;
+    protected static $public = DummyPublic;
+    protected static $show_ui = DummyShowUi;
+    protected static $show_in_rest = DummyShowInRest;
+    protected static $hierarchical = DummyHierarchical;
+    protected static $rewrite = DummyRewrite;
+    protected static $query_var = DummyQueryVar;
+
+    /**
+     * Get taxonomy labels
+     *
+     * @return array
+     */
+    protected function getLabels(): array
+    {
+        return [
+            'name'                       => _x('DummyTaxonomyPluralTitle', 'Taxonomy general name', 'DummyTextDomain'),
+            'singular_name'              => _x('DummyTaxonomyTitle', 'Taxonomy singular name', 'DummyTextDomain'),
+            'search_items'               => __('Search DummyTaxonomyPluralTitle', 'DummyTextDomain'),
+            'popular_items'              => __('Popular DummyTaxonomyPluralTitle', 'DummyTextDomain'),
+            'all_items'                  => __('All DummyTaxonomyPluralTitle', 'DummyTextDomain'),
+            'parent_item'                => __('Parent DummyTaxonomyTitle', 'DummyTextDomain'),
+            'parent_item_colon'          => __('Parent DummyTaxonomyTitle:', 'DummyTextDomain'),
+            'edit_item'                  => __('Edit DummyTaxonomyTitle', 'DummyTextDomain'),
+            'view_item'                  => __('View DummyTaxonomyTitle', 'DummyTextDomain'),
+            'update_item'                => __('Update DummyTaxonomyTitle', 'DummyTextDomain'),
+            'add_new_item'               => __('Add New DummyTaxonomyTitle', 'DummyTextDomain'),
+            'new_item_name'              => __('New DummyTaxonomyTitle Name', 'DummyTextDomain'),
+            'separate_items_with_commas' => __('Separate DummyTaxonomyPluralSlug with commas', 'DummyTextDomain'),
+            'add_or_remove_items'        => __('Add or remove DummyTaxonomyPluralSlug', 'DummyTextDomain'),
+            'choose_from_most_used'      => __('Choose from the most used DummyTaxonomyPluralSlug', 'DummyTextDomain'),
+            'not_found'                  => __('No DummyTaxonomyPluralSlug found.', 'DummyTextDomain'),
+            'no_terms'                   => __('No DummyTaxonomyPluralSlug', 'DummyTextDomain'),
+            'items_list_navigation'       => __('DummyTaxonomyPluralTitle list navigation', 'DummyTextDomain'),
+            'items_list'                 => __('DummyTaxonomyPluralTitle list', 'DummyTextDomain'),
+            'most_used'                  => __('Most Used', 'DummyTextDomain'),
+            'back_to_items'              => __('&larr; Back to DummyTaxonomyPluralTitle', 'DummyTextDomain'),
+        ];
+    }
+
+    /**
+     * Get taxonomy description
+     *
+     * @return string
+     */
+    protected function getDescription(): string
+    {
+        return __('DummyTaxonomyPluralTitle', 'DummyTextDomain');
+    }
+
+    /**
+     * Get custom columns configuration
+     *
+     * @return array
+     */
+    protected function getColumns(): array
+    {
+        return [
+            // Add your custom columns here
+            // Example:
+            // [
+            //     'slug' => 'custom_field',
+            //     'title' => __('Custom Field', 'DummyTextDomain'),
+            //     'priority' => 3,
+            // ],
+        ];
+    }
+
+    /**
+     * Render custom column content
+     * Uncomment and customize as needed for your columns
+     *
+     * @param int $term_id
+     * @return void
+     */
+    // protected function renderColumnCustomField($term_id)
+    // {
+    //     $term = get_term($term_id);
+    //     echo esc_html(Acf::getTermField('custom_field', $term_id, $term->taxonomy));
+    // }
+}

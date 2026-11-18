@@ -1,0 +1,103 @@
+<?php
+
+namespace DummyNamespace;
+
+use Sleak\Query\Attributes\Entity;
+use Sleak\Query\Registration\PostType;
+
+#[Entity(DummyPostTypeName::class)]
+class DummyPostTypeNamePostType extends PostType
+{
+    protected static $post_type_slug = 'DummyPostTypeSlug';
+    protected static $menu_icon = 'DummyMenuIcon';
+    protected static $public = DummyPublic;
+    protected static $publicly_queryable = DummyPubliclyQueryable;
+    protected static $show_ui = DummyShowUi;
+    protected static $show_in_menu = DummyShowInMenu;
+    protected static $show_in_rest = DummyShowInRest;
+    protected static $has_archive = DummyHasArchive;
+    protected static $hierarchical = DummyHierarchical;
+    protected static $supports = DummySupports;
+    protected static $rewrite = DummyRewrite;
+    protected static $menu_position = DummyMenuPosition;
+    protected static $capability_type = DummyCapabilityType;
+    protected static $query_var = DummyQueryVar;
+
+    /**
+     * Get post type labels
+     *
+     * @return array
+     */
+    protected function getLabels(): array
+    {
+        return [
+            'name'                  => _x('DummyPostTypePluralTitle', 'Post type general name', 'DummyTextDomain'),
+            'singular_name'         => _x('DummyPostTypeTitle', 'Post type singular name', 'DummyTextDomain'),
+            'menu_name'             => _x('DummyPostTypePluralTitle', 'Admin Menu text', 'DummyTextDomain'),
+            'name_admin_bar'        => _x('DummyPostTypeTitle', 'Add New on Toolbar', 'DummyTextDomain'),
+            'add_new'               => __('Add New', 'DummyTextDomain'),
+            'add_new_item'          => __('Add New DummyPostTypeTitle', 'DummyTextDomain'),
+            'new_item'              => __('New DummyPostTypeTitle', 'DummyTextDomain'),
+            'edit_item'             => __('Edit DummyPostTypeTitle', 'DummyTextDomain'),
+            'view_item'             => __('View DummyPostTypeTitle', 'DummyTextDomain'),
+            'all_items'             => __('DummyPostTypePluralTitle', 'DummyTextDomain'),
+            'search_items'          => __('Search DummyPostTypePluralTitle', 'DummyTextDomain'),
+            'parent_item_colon'     => __('Parent DummyPostTypePluralTitle:', 'DummyTextDomain'),
+            'not_found'             => __('No DummyPostTypePluralSlug found.', 'DummyTextDomain'),
+            'not_found_in_trash'    => __('No DummyPostTypePluralSlug found in Trash.', 'DummyTextDomain'),
+            'archives'              => __('DummyPostTypeTitle archives', 'DummyTextDomain'),
+            'insert_into_item'      => __('Insert into DummyPostTypeSlug', 'DummyTextDomain'),
+            'uploaded_to_this_item' => __('Uploaded to this DummyPostTypeSlug', 'DummyTextDomain'),
+            'filter_items_list'     => __('Filter DummyPostTypePluralSlug list', 'DummyTextDomain'),
+            'items_list_navigation' => __('DummyPostTypePluralTitle list navigation', 'DummyTextDomain'),
+            'items_list'            => __('DummyPostTypePluralTitle list', 'DummyTextDomain'),
+        ];
+    }
+
+    /**
+     * Get post type description
+     *
+     * @return string
+     */
+    protected function getDescription(): string
+    {
+        return __('DummyPostTypePluralTitle', 'DummyTextDomain');
+    }
+    
+    // public function entryViews(): array
+    // {
+    //     return [
+    //         'featured' => 'entries.featured',
+    //     ];
+    // }
+
+    /**
+     * Get custom columns configuration
+     *
+     * @return array
+     */
+    protected function getColumns(): array
+    {
+        return [
+            // Add your custom columns here
+            // Example:
+            // [
+            //     'slug' => 'custom_field',
+            //     'title' => __('Custom Field', 'DummyTextDomain'),
+            //     'priority' => 3,
+            // ],
+        ];
+    }
+
+    /**
+     * Render custom column content
+     * Uncomment and customize as needed for your columns
+     *
+     * @param int $post_id
+     * @return void
+     */
+    // protected function renderColumnCustomField($post_id)
+    // {
+    //     echo esc_html(Acf::getField('custom_field', $post_id));
+    // }
+}

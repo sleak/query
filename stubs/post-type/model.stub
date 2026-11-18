@@ -1,0 +1,36 @@
+<?php
+
+namespace DummyNamespace;
+
+use Sleak\Query\Builders\PostQueryBuilder;
+use Sleak\Query\PostEntity;
+
+class DummyPostTypeName extends PostEntity
+{
+    /**
+     * Add custom query scopes here
+     * Note: scopePublished() is already available on PostEntity
+     * 
+     * Example:
+     * 
+     * @param PostQueryBuilder $query
+     * @return PostQueryBuilder
+     */
+    // public static function scopeFeatured(PostQueryBuilder $query): PostQueryBuilder
+    // {
+    //     return $query->where('featured', true);
+    // }
+
+    /**
+     * Add custom instance methods for processing object properties
+     * 
+     * Example:
+     * 
+     * @return mixed
+     */
+    // public function getCustomProperty()
+    // {
+    //    // Add your custom object property
+    // }
+}
+
