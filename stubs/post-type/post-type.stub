@@ -3,10 +3,10 @@
 namespace DummyNamespace;
 
 use Sleak\Query\Attributes\Entity;
-use Sleak\Query\Registration\PostType;
+use Sleak\Query\Registration\PostType as PostTypeRegistration;
 
 #[Entity(DummyPostTypeName::class)]
-class DummyPostTypeNamePostType extends PostType
+class PostType extends PostTypeRegistration
 {
     protected static $post_type_slug = 'DummyPostTypeSlug';
     protected static $menu_icon = 'DummyMenuIcon';

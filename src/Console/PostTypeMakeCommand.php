@@ -84,9 +84,8 @@ class PostTypeMakeCommand extends GeneratorCommand
             // Otherwise keep as string (custom query var name)
         }
 
-        // Flat files in App\PostTypes, matching Post, Page, and Attachment.
-        $namespace = $this->rootNamespace().'PostTypes';
-        $postTypeQualifiedName = $namespace.'\\'.$singularName.'Type';
+        $namespace = $this->rootNamespace().'PostTypes\\'.$pluralName;
+        $postTypeQualifiedName = $namespace.'\\PostType';
         $modelQualifiedName = $namespace.'\\'.$singularName;
 
         // Create PostType class
@@ -114,8 +113,8 @@ class PostTypeMakeCommand extends GeneratorCommand
         $this->createModelClass($modelQualifiedName, $singularName, $pluralName);
 
         $this->info("Post type '{$singularName}' created successfully!");
-        $this->line("  Registration: app/PostTypes/{$singularName}Type.php");
-        $this->line("  Model: app/PostTypes/{$singularName}.php");
+        $this->line("  Registration: app/PostTypes/{$pluralName}/PostType.php");
+        $this->line("  Entity: app/PostTypes/{$pluralName}/{$singularName}.php");
     }
 
     /**
@@ -230,7 +229,8 @@ class PostTypeMakeCommand extends GeneratorCommand
         $capabilityType,
         $queryVar
     ) {
-        $path = $this->getPostTypePath($singularName);
+        $pluralName = Str::plural($singularName);
+        $path = $this->getPostTypePath($pluralName);
 
         if (! $this->option('force') && $this->files->exists($path)) {
             $this->error("PostType already exists at {$path}");
@@ -242,8 +242,6 @@ class PostTypeMakeCommand extends GeneratorCommand
 
         $stub = $this->files->get($this->getPostTypeStub());
         $this->replaceNamespace($stub, $qualifiedName);
-        // Replace the class name first (DummyPostTypeNamePostType -> PostType) before other replacements
-        $stub = str_replace('DummyPostTypeNamePostType', $singularName.'Type', $stub);
         $stub = str_replace('DummyPostTypeName::class', $singularName.'::class', $stub);
         $stub = str_replace('DummyTextDomain', PackageConfig::textDomain(), $stub);
         $stub = $this->replacePostTypeDetails(
@@ -278,7 +276,7 @@ class PostTypeMakeCommand extends GeneratorCommand
      */
     protected function createModelClass($qualifiedName, $singularName, $pluralName)
     {
-        $path = $this->getModelPath($singularName);
+        $path = $this->getModelPath($pluralName, $singularName);
 
         if (! $this->option('force') && $this->files->exists($path)) {
             $this->error("Model already exists at {$path}");
@@ -409,9 +407,9 @@ class PostTypeMakeCommand extends GeneratorCommand
      * @param  string  $singularName
      * @return string
      */
-    protected function getPostTypePath($singularName)
+    protected function getPostTypePath($pluralName)
     {
-        return app_path('PostTypes/'.$singularName.'Type.php');
+        return app_path('PostTypes/'.$pluralName.'/PostType.php');
     }
 
     /**
@@ -420,9 +418,9 @@ class PostTypeMakeCommand extends GeneratorCommand
      * @param  string  $singularName
      * @return string
      */
-    protected function getModelPath($singularName)
+    protected function getModelPath($pluralName, $singularName)
     {
-        return app_path('PostTypes/'.$singularName.'.php');
+        return app_path('PostTypes/'.$pluralName.'/'.$singularName.'.php');
     }
 
     /**

@@ -3,10 +3,10 @@
 namespace DummyNamespace;
 
 use Sleak\Query\Attributes\Entity;
-use Sleak\Query\Registration\Taxonomy;
+use Sleak\Query\Registration\Taxonomy as TaxonomyRegistration;
 
 #[Entity(DummyTaxonomyName::class)]
-class DummyTaxonomyNameTaxonomy extends Taxonomy
+class Taxonomy extends TaxonomyRegistration
 {
     protected static $taxonomy_slug = 'DummyTaxonomySlug';
     protected static $object_type = DummyObjectType;

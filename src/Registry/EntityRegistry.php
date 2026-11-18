@@ -214,11 +214,16 @@ class EntityRegistry
 
         $folder = $pathKey === 'taxonomies' ? 'Taxonomies' : 'PostTypes';
         $namespace = function_exists('app') ? app()->getNamespace() : 'App\\';
-        $finder = (new Finder)->files()->in($path)->depth(0)->name('*.php');
+        $finder = (new Finder)->files()->in($path)->depth('< 2')->name('*.php');
         $classes = [];
 
         foreach ($finder as $file) {
-            $className = $namespace.$folder.'\\'.$file->getBasename('.php');
+            $relative = ltrim(str_replace($path, '', $file->getPathname()), DIRECTORY_SEPARATOR);
+            $className = $namespace.$folder.'\\'.str_replace(
+                [DIRECTORY_SEPARATOR, '.php'],
+                ['\\', ''],
+                $relative
+            );
 
             if (! class_exists($className)) {
                 continue;

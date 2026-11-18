@@ -153,16 +153,16 @@ abstract class PostType
      */
     abstract protected function getColumns(): array;
 
-    /**
-     * Variant view overrides for this post type, keyed by variant name.
-     *
-     * @return array<string, string>
-     */
     public function slug(): string
     {
         return (string) static::$post_type_slug;
     }
 
+    /**
+     * Variant view overrides for this post type, keyed by variant name.
+     *
+     * @return array<string, string>
+     */
     public function entryViews(): array
     {
         return [];

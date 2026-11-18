@@ -68,8 +68,8 @@ class TaxonomyMakeCommand extends GeneratorCommand
             // Otherwise keep as string (custom query var name)
         }
 
-        $namespace = $this->rootNamespace().'Taxonomies';
-        $taxonomyQualifiedName = $namespace.'\\'.$singularName.'Taxonomy';
+        $namespace = $this->rootNamespace().'Taxonomies\\'.$pluralName;
+        $taxonomyQualifiedName = $namespace.'\\Taxonomy';
 
         // Create Taxonomy class
         $this->createTaxonomyClass(
@@ -95,8 +95,8 @@ class TaxonomyMakeCommand extends GeneratorCommand
         );
 
         $this->info("Taxonomy '{$singularName}' created successfully!");
-        $this->line("  Registration: app/Taxonomies/{$singularName}Taxonomy.php");
-        $this->line("  Entity: app/Taxonomies/{$singularName}.php");
+        $this->line("  Registration: app/Taxonomies/{$pluralName}/Taxonomy.php");
+        $this->line("  Entity: app/Taxonomies/{$pluralName}/{$singularName}.php");
     }
 
     /**
@@ -181,7 +181,7 @@ class TaxonomyMakeCommand extends GeneratorCommand
         $rewrite,
         $queryVar
     ) {
-        $path = $this->getTaxonomyPath($singularName);
+        $path = $this->getTaxonomyPath($pluralName);
 
         if (! $this->option('force') && $this->files->exists($path)) {
             $this->error("Taxonomy already exists at {$path}");
@@ -193,7 +193,6 @@ class TaxonomyMakeCommand extends GeneratorCommand
 
         $stub = $this->files->get($this->getTaxonomyStub());
         $this->replaceNamespace($stub, $qualifiedName);
-        $stub = str_replace('DummyTaxonomyNameTaxonomy', $singularName.'Taxonomy', $stub);
         $stub = str_replace('DummyTaxonomyName::class', $singularName.'::class', $stub);
         $stub = str_replace('DummyTextDomain', PackageConfig::textDomain(), $stub);
         $stub = $this->replaceTaxonomyDetails(
@@ -303,7 +302,7 @@ class TaxonomyMakeCommand extends GeneratorCommand
         $singularName,
         $pluralName
     ) {
-        $path = $this->getModelPath($singularName);
+        $path = $this->getModelPath($pluralName, $singularName);
 
         if (! $this->option('force') && $this->files->exists($path)) {
             $this->error("Model already exists at {$path}");
@@ -328,9 +327,9 @@ class TaxonomyMakeCommand extends GeneratorCommand
      * @param  string  $pluralName
      * @return string
      */
-    protected function getTaxonomyPath($singularName)
+    protected function getTaxonomyPath($pluralName)
     {
-        return app_path('Taxonomies/'.$singularName.'Taxonomy.php');
+        return app_path('Taxonomies/'.$pluralName.'/Taxonomy.php');
     }
 
     /**
@@ -340,9 +339,9 @@ class TaxonomyMakeCommand extends GeneratorCommand
      * @param  string  $singularName
      * @return string
      */
-    protected function getModelPath($singularName)
+    protected function getModelPath($pluralName, $singularName)
     {
-        return app_path('Taxonomies/'.$singularName.'.php');
+        return app_path('Taxonomies/'.$pluralName.'/'.$singularName.'.php');
     }
 
     /**

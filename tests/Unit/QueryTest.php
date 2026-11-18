@@ -3,7 +3,9 @@
 use App\PostTypes\Event;
 use App\PostTypes\Ghost;
 use App\PostTypes\Post;
+use App\PostTypes\Shows\Show;
 use App\Taxonomies\Genre;
+use App\Taxonomies\Topics\Topic;
 use Sleak\Query\Builders\PostQueryBuilder;
 use Sleak\Query\Builders\TermQueryBuilder;
 use Sleak\Query\Collections\PostCollection;
@@ -75,7 +77,9 @@ test('discovery maps a flat registration class and throws when unmapped', functi
     EntityRegistry::clear();
 
     expect(Event::postType())->toBe('event')
+        ->and(Show::postType())->toBe('show')
         ->and(Genre::taxonomy())->toBe('genre')
+        ->and(Topic::taxonomy())->toBe('topic')
         ->and(EntityRegistry::postClass('post'))->toBe(Post::class);
 
     Event::flushTypeCache();

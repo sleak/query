@@ -1,6 +1,6 @@
 # sleak/query
 
-WordPress posts and terms as entities, with query builders and flat registration discovery. Concrete classes such as `Post`, `Page`, and `Category` stay in the theme so a site can add its own methods.
+WordPress posts and terms as entities, with query builders and nested registration discovery. Concrete classes such as `Post`, `Page`, and `Category` stay in the theme so a site can add its own methods.
 
 ## Install
 
@@ -44,7 +44,7 @@ ACF fields come from `Sleak\Query\Contracts\FieldResolver`. The default is `AcfF
 
 Registration classes live next to their entities (`EventType.php` and `Event.php`). `#[Entity(Event::class)]` links them. The slug is the registration class's `$post_type_slug` or `$taxonomy_slug`. An entity with no slug throws `UnmappedEntityException`.
 
-`query:clear` drops the cached map. `make:posttype` and `make:taxonomy` write flat files. Theme stubs in `stubs/` override the package stubs (`vendor:publish --tag=sleak-query-stubs`).
+`query:clear` drops the cached map. `make:posttype Car` writes `app/PostTypes/Cars/PostType.php` and `Car.php`. `make:taxonomy Genre` writes `app/Taxonomies/Genres/Taxonomy.php` and `Genre.php`. Theme stubs in `stubs/` override the package stubs (`vendor:publish --tag=sleak-query-stubs`).
 
 Registering a post type dispatches `Sleak\Query\Events\PostTypeRegistered`. The theme listens and registers entry views.
 
