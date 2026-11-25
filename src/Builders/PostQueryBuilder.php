@@ -95,6 +95,7 @@ class PostQueryBuilder
     {
         $query = $this->buildQuery($args);
         $posts = $query->get_posts();
+        $this->prime($query, $posts);
 
         $hydrated = array_map(function ($post) {
             return $this->hydrate($post);
@@ -131,6 +132,7 @@ class PostQueryBuilder
         ]);
 
         $posts = $query->get_posts();
+        $this->prime($query, $posts);
         $total = $query->found_posts;
         $totalPages = $query->max_num_pages;
 
@@ -210,6 +212,43 @@ class PostQueryBuilder
         $modelClass = $this->modelClass;
 
         return $modelClass::hydrate($post, $this->withFields, $this->withMeta, $this->withContent);
+    }
+
+    /**
+     * @param  array<int, mixed>  $posts
+     */
+    protected function prime(WP_Query $query, array $posts): void
+    {
+        $records = array_values(array_filter($posts, fn ($post) => $post instanceof WP_Post));
+
+        if ($records === []) {
+            return;
+        }
+
+        if (function_exists('update_post_thumbnail_cache')) {
+            update_post_thumbnail_cache($query);
+        }
+
+        $ids = [];
+        $authors = [];
+
+        foreach ($records as $post) {
+            $ids[] = (int) $post->ID;
+
+            if ($post->post_author) {
+                $authors[] = (int) $post->post_author;
+            }
+        }
+
+        $modelClass = $this->modelClass;
+
+        if ($ids !== [] && function_exists('update_object_term_cache')) {
+            update_object_term_cache($ids, $modelClass::postType());
+        }
+
+        if ($authors !== [] && function_exists('cache_users')) {
+            cache_users(array_values(array_unique($authors)));
+        }
     }
 
     /**

@@ -22,6 +22,9 @@ use WP_Post;
  * @property mixed $author
  * @property int|string|null $thumbnail_id
  * @property string|null $modified_gmt
+ * @property string $excerpt
+ * @property object|null $fields
+ * @property object|null $meta
  */
 abstract class PostEntity
 {
@@ -40,6 +43,21 @@ abstract class PostEntity
     protected bool $withFields = true;
 
     protected bool $withMeta = true;
+
+    protected bool $withContent = true;
+
+    protected bool $excerptResolved = false;
+
+    protected bool $fieldsResolved = false;
+
+    protected bool $metaResolved = false;
+
+    /**
+     * Field values captured for the meta filter, including an empty result.
+     *
+     * @var array<string, mixed>|null
+     */
+    protected ?array $resolvedFields = null;
 
     /**
      * @param  array<string, mixed>  $attributes
@@ -110,7 +128,6 @@ abstract class PostEntity
     public static function hydrate(WP_Post $post, bool $withFields = true, bool $withMeta = true, bool $withContent = true): static
     {
         $content = $withContent ? apply_filters('the_content', $post->post_content) : $post->post_content;
-        $excerpt = get_the_excerpt($post);
         $date = get_the_date('', $post);
         $dateGmt = get_post_time('c', true, $post);
         $modified = get_the_modified_date('', $post);
@@ -121,7 +138,6 @@ abstract class PostEntity
             'title' => $post->post_title,
             'slug' => $post->post_name,
             'content' => $content,
-            'excerpt' => $excerpt,
             'status' => $post->post_status,
             'type' => $post->post_type,
             'author' => $post->post_author,
@@ -142,32 +158,10 @@ abstract class PostEntity
             $data['thumbnail_id'] = $thumbnailId;
         }
 
-        $fieldsArray = [];
-
-        if ($withFields) {
-            $fieldsArray = static::fieldResolver()->fields((int) $post->ID);
-
-            if ($fieldsArray !== []) {
-                $data['fields'] = static::arrayToObject($fieldsArray);
-            }
-        }
-
-        if ($withMeta) {
-            $meta = get_post_meta($post->ID);
-            $filteredMeta = array_filter($meta, function ($value, $key) use ($fieldsArray, $meta) {
-                return ! General::isAcfMetaKey((string) $key, $meta, $fieldsArray);
-            }, ARRAY_FILTER_USE_BOTH);
-
-            $metaArray = array_map(function ($metaValue) {
-                return count($metaValue) === 1 ? $metaValue[0] : $metaValue;
-            }, $filteredMeta);
-
-            $data['meta'] = static::arrayToObject($metaArray);
-        }
-
         $model = new static(static::transform($data, $post), $post);
         $model->withFields = $withFields;
         $model->withMeta = $withMeta;
+        $model->withContent = $withContent;
 
         return $model;
     }
@@ -191,9 +185,11 @@ abstract class PostEntity
      */
     public function terms(string $taxonomy): TermCollection
     {
-        $terms = wp_get_post_terms($this->id, $taxonomy);
+        $terms = function_exists('get_the_terms')
+            ? get_the_terms($this->id, $taxonomy)
+            : [];
 
-        if (is_wp_error($terms) || $terms === [] || ! is_array($terms)) {
+        if ($terms === false || is_wp_error($terms) || $terms === [] || ! is_array($terms)) {
             return new TermCollection;
         }
 
@@ -264,6 +260,8 @@ abstract class PostEntity
 
     public function __get(string $key): mixed
     {
+        $this->resolveLazyAttribute($key);
+
         return $this->getAttribute($key);
     }
 
@@ -274,6 +272,8 @@ abstract class PostEntity
 
     public function __isset(string $key): bool
     {
+        $this->resolveLazyAttribute($key);
+
         return isset($this->attributes[$key]);
     }
 
@@ -287,6 +287,16 @@ abstract class PostEntity
      */
     public function toArray(): array
     {
+        $this->ensureExcerpt();
+
+        if ($this->withFields) {
+            $this->ensureFields();
+        }
+
+        if ($this->withMeta) {
+            $this->ensureMeta();
+        }
+
         return $this->attributes;
     }
 
@@ -296,10 +306,93 @@ abstract class PostEntity
             return $this;
         }
 
-        $refreshed = static::hydrate($this->originalPost, $this->withFields, $this->withMeta);
+        $refreshed = static::hydrate($this->originalPost, $this->withFields, $this->withMeta, $this->withContent);
         $this->attributes = $refreshed->attributes;
+        $this->excerptResolved = false;
+        $this->fieldsResolved = false;
+        $this->metaResolved = false;
+        $this->resolvedFields = null;
 
         return $this;
+    }
+
+    protected function resolveLazyAttribute(string $key): void
+    {
+        if ($key === 'excerpt') {
+            $this->ensureExcerpt();
+        } elseif ($key === 'fields') {
+            $this->ensureFields();
+        } elseif ($key === 'meta') {
+            $this->ensureMeta();
+        }
+    }
+
+    protected function ensureExcerpt(): void
+    {
+        if ($this->excerptResolved) {
+            return;
+        }
+
+        $this->excerptResolved = true;
+        $post = $this->originalPost;
+
+        $this->attributes['excerpt'] = $post instanceof WP_Post && function_exists('get_the_excerpt')
+            ? get_the_excerpt($post)
+            : '';
+    }
+
+    protected function ensureFields(): void
+    {
+        if (! $this->withFields || $this->fieldsResolved) {
+            return;
+        }
+
+        $this->fieldsResolved = true;
+        $post = $this->originalPost;
+        $fields = $post instanceof WP_Post
+            ? static::fieldResolver()->fields((int) $post->ID)
+            : [];
+        $this->resolvedFields = $fields;
+
+        if ($fields !== []) {
+            $this->attributes['fields'] = static::arrayToObject($fields);
+        }
+    }
+
+    protected function ensureMeta(): void
+    {
+        if (! $this->withMeta || $this->metaResolved) {
+            return;
+        }
+
+        $this->metaResolved = true;
+
+        if ($this->withFields) {
+            $this->ensureFields();
+        }
+
+        $post = $this->originalPost;
+
+        if (! $post instanceof WP_Post || ! function_exists('get_post_meta')) {
+            return;
+        }
+
+        $meta = get_post_meta($post->ID);
+
+        if (! is_array($meta)) {
+            return;
+        }
+
+        $fields = $this->resolvedFields ?? [];
+        $filteredMeta = array_filter($meta, function ($value, $key) use ($fields, $meta) {
+            return ! General::isAcfMetaKey((string) $key, $meta, $fields);
+        }, ARRAY_FILTER_USE_BOTH);
+
+        $metaArray = array_map(function ($metaValue) {
+            return count($metaValue) === 1 ? $metaValue[0] : $metaValue;
+        }, $filteredMeta);
+
+        $this->attributes['meta'] = static::arrayToObject($metaArray);
     }
 
     public function getOriginalPost(): ?WP_Post

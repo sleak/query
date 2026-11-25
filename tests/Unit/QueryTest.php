@@ -101,3 +101,56 @@ test('field resolvers return arrays', function () {
         ->and((new AcfFieldResolver)->fields(1))->toBe([])
         ->and(app(FieldResolver::class))->toBeInstanceOf(NullFieldResolver::class);
 });
+
+test('excerpt and fields stay unloaded until they are read', function () {
+    $entity = new class(['id' => 9, 'title' => 'Card']) extends \Sleak\Query\PostEntity {};
+    $attributes = new ReflectionProperty($entity, 'attributes');
+    $excerptResolved = new ReflectionProperty($entity, 'excerptResolved');
+    $fieldsResolved = new ReflectionProperty($entity, 'fieldsResolved');
+
+    expect($attributes->getValue($entity))->not->toHaveKey('excerpt')
+        ->and($attributes->getValue($entity))->not->toHaveKey('fields')
+        ->and($excerptResolved->getValue($entity))->toBeFalse()
+        ->and($fieldsResolved->getValue($entity))->toBeFalse();
+
+    expect($entity->excerpt)->toBe('')
+        ->and($excerptResolved->getValue($entity))->toBeTrue()
+        ->and($fieldsResolved->getValue($entity))->toBeFalse();
+
+    expect($entity->fields)->toBeNull()
+        ->and($fieldsResolved->getValue($entity))->toBeTrue()
+        ->and($entity->toArray())->toHaveKey('excerpt');
+
+    $skipped = new class(['id' => 10]) extends \Sleak\Query\PostEntity {};
+    (new ReflectionProperty($skipped, 'withFields'))->setValue($skipped, false);
+    (new ReflectionProperty($skipped, 'withMeta'))->setValue($skipped, false);
+
+    expect($skipped->fields)->toBeNull()
+        ->and((new ReflectionProperty($skipped, 'fieldsResolved'))->getValue($skipped))->toBeFalse()
+        ->and($skipped->toArray())->not->toHaveKey('fields')
+        ->and($skipped->toArray())->toHaveKey('excerpt');
+});
+
+test('discovery reuses the cached registration classes', function () {
+    config(['query.cache' => true]);
+    EntityRegistry::clear();
+
+    expect(Event::postType())->toBe('event');
+
+    (new ReflectionProperty(EntityRegistry::class, 'map'))->setValue(null, null);
+    (new ReflectionProperty(EntityRegistry::class, 'booted'))->setValue(null, false);
+    Event::flushTypeCache();
+
+    config([
+        'query.paths.post_types' => '/missing/post-types',
+        'query.paths.taxonomies' => '/missing/taxonomies',
+    ]);
+
+    EntityRegistry::discover();
+
+    expect(Event::postType())->toBe('event')
+        ->and(Show::postType())->toBe('show')
+        ->and(Genre::taxonomy())->toBe('genre');
+
+    EntityRegistry::clear();
+});

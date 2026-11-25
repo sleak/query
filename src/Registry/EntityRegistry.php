@@ -28,9 +28,26 @@ class EntityRegistry
      */
     public static function discover(): void
     {
-        static::$map = static::buildMap();
-        static::remember(static::$map);
-        static::bootRegistrationClasses();
+        $cached = static::cached();
+
+        if ($cached !== null && isset($cached['classes']) && is_array($cached['classes'])) {
+            static::$map = [
+                'posts' => $cached['posts'],
+                'terms' => $cached['terms'],
+            ];
+            static::bootClassNames($cached['classes']);
+
+            return;
+        }
+
+        $reflections = [
+            'post_types' => static::registrationClasses('post_types', PostType::class),
+            'taxonomies' => static::registrationClasses('taxonomies', Taxonomy::class),
+        ];
+
+        static::$map = static::buildMap($reflections);
+        static::remember(static::$map, static::classNames($reflections));
+        static::bootReflections($reflections);
     }
 
     /**
@@ -122,7 +139,10 @@ class EntityRegistry
         $cached = static::cached();
 
         if ($cached !== null) {
-            static::$map = $cached;
+            static::$map = [
+                'posts' => $cached['posts'],
+                'terms' => $cached['terms'],
+            ];
 
             return static::$map;
         }
@@ -133,9 +153,10 @@ class EntityRegistry
     }
 
     /**
+     * @param  array{post_types: list<ReflectionClass<object>>, taxonomies: list<ReflectionClass<object>>}|null  $reflections
      * @return array{posts: array<string, class-string>, terms: array<string, class-string>}
      */
-    protected static function buildMap(): array
+    protected static function buildMap(?array $reflections = null): array
     {
         $posts = [];
         $terms = [];
@@ -152,7 +173,10 @@ class EntityRegistry
             }
         }
 
-        foreach (static::registrationClasses('post_types', PostType::class) as $reflection) {
+        $postReflections = $reflections['post_types'] ?? static::registrationClasses('post_types', PostType::class);
+        $termReflections = $reflections['taxonomies'] ?? static::registrationClasses('taxonomies', Taxonomy::class);
+
+        foreach ($postReflections as $reflection) {
             $linked = static::linkedEntity($reflection);
 
             $slug = $reflection->getStaticPropertyValue('post_type_slug');
@@ -164,7 +188,7 @@ class EntityRegistry
             $posts[$slug] = $linked;
         }
 
-        foreach (static::registrationClasses('taxonomies', Taxonomy::class) as $reflection) {
+        foreach ($termReflections as $reflection) {
             $linked = static::linkedEntity($reflection);
             $slug = $reflection->getStaticPropertyValue('taxonomy_slug');
 
@@ -181,7 +205,10 @@ class EntityRegistry
         ];
     }
 
-    protected static function bootRegistrationClasses(): void
+    /**
+     * @param  array{post_types?: list<ReflectionClass<object>>, taxonomies?: list<ReflectionClass<object>>}  $reflections
+     */
+    protected static function bootReflections(array $reflections): void
     {
         if (static::$booted) {
             return;
@@ -189,15 +216,68 @@ class EntityRegistry
 
         static::$booted = true;
 
-        foreach (['post_types' => PostType::class, 'taxonomies' => Taxonomy::class] as $key => $base) {
-            foreach (static::registrationClasses($key, $base) as $reflection) {
-                if (function_exists('app')) {
-                    app()->make($reflection->getName());
-                } else {
-                    $reflection->newInstance();
+        foreach ($reflections as $items) {
+            foreach ($items as $reflection) {
+                static::bootClass($reflection->getName());
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, list<class-string>>  $classes
+     */
+    protected static function bootClassNames(array $classes): void
+    {
+        if (static::$booted) {
+            return;
+        }
+
+        static::$booted = true;
+
+        foreach ($classes as $names) {
+            if (! is_array($names)) {
+                continue;
+            }
+
+            foreach ($names as $className) {
+                if (is_string($className)) {
+                    static::bootClass($className);
                 }
             }
         }
+    }
+
+    protected static function bootClass(string $className): void
+    {
+        if (! class_exists($className)) {
+            return;
+        }
+
+        if (function_exists('app')) {
+            app()->make($className);
+
+            return;
+        }
+
+        (new ReflectionClass($className))->newInstance();
+    }
+
+    /**
+     * @param  array<string, list<ReflectionClass<object>>>  $reflections
+     * @return array<string, list<class-string>>
+     */
+    protected static function classNames(array $reflections): array
+    {
+        $names = [];
+
+        foreach ($reflections as $key => $items) {
+            $names[$key] = array_map(
+                fn (ReflectionClass $reflection) => $reflection->getName(),
+                $items
+            );
+        }
+
+        return $names;
     }
 
     /**
@@ -290,8 +370,9 @@ class EntityRegistry
 
     /**
      * @param  array{posts: array<string, class-string>, terms: array<string, class-string>}  $map
+     * @param  array<string, list<class-string>>  $classes
      */
-    protected static function remember(array $map): void
+    protected static function remember(array $map, array $classes = []): void
     {
         if (! PackageConfig::get('query.cache', true)) {
             return;
@@ -299,7 +380,11 @@ class EntityRegistry
 
         try {
             if (function_exists('app') && app()->bound('cache')) {
-                app('cache')->put(static::CACHE_KEY, $map, now()->addDay());
+                app('cache')->put(static::CACHE_KEY, [
+                    'posts' => $map['posts'],
+                    'terms' => $map['terms'],
+                    'classes' => $classes,
+                ], now()->addDay());
             }
         } catch (Throwable) {
         }
