@@ -1,0 +1,43 @@
+name: Release
+
+on:
+    push:
+        tags:
+            - 'v*'
+
+permissions:
+    contents: write
+
+env:
+    COMPOSER_POLICY_ADVISORIES_BLOCK: '0'
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.3'
+                  coverage: none
+                  tools: composer:v2
+
+            - name: Install Composer dependencies
+              run: composer update --prefer-dist --no-interaction
+
+            - name: Run PHP tests
+              run: composer test
+
+            - name: Run Pint
+              run: vendor/bin/pint --test
+
+            - name: Run PHPStan
+              run: composer analyse
+
+            - name: Create release archive
+              run: git archive --format=zip HEAD -o query.zip
+
+            - uses: softprops/action-gh-release@v3
+              with:
+                  files: query.zip
