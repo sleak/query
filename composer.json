@@ -32,7 +32,8 @@
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.29",
         "orchestra/testbench": "^11.0",
-        "pestphp/pest": "^4.4"
+        "pestphp/pest": "^4.4",
+        "yoast/phpunit-polyfills": "^4.0"
     },
     "extra": {
         "acorn": {
