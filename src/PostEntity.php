@@ -378,11 +378,6 @@ abstract class PostEntity
         }
 
         $meta = get_post_meta($post->ID);
-
-        if (! is_array($meta)) {
-            return;
-        }
-
         $fields = $this->resolvedFields ?? [];
         $filteredMeta = array_filter($meta, function ($value, $key) use ($fields, $meta) {
             return ! General::isAcfMetaKey((string) $key, $meta, $fields);

@@ -13,6 +13,7 @@ use Sleak\Query\Contracts\FieldResolver;
 use Sleak\Query\Exceptions\UnmappedEntityException;
 use Sleak\Query\Fields\AcfFieldResolver;
 use Sleak\Query\Fields\NullFieldResolver;
+use Sleak\Query\PostEntity;
 use Sleak\Query\Registry\EntityRegistry;
 use Sleak\Query\TermEntity;
 
@@ -103,7 +104,7 @@ test('field resolvers return arrays', function () {
 });
 
 test('excerpt and fields stay unloaded until they are read', function () {
-    $entity = new class(['id' => 9, 'title' => 'Card']) extends \Sleak\Query\PostEntity {};
+    $entity = new class(['id' => 9, 'title' => 'Card']) extends PostEntity {};
     $attributes = new ReflectionProperty($entity, 'attributes');
     $excerptResolved = new ReflectionProperty($entity, 'excerptResolved');
     $fieldsResolved = new ReflectionProperty($entity, 'fieldsResolved');
@@ -121,7 +122,7 @@ test('excerpt and fields stay unloaded until they are read', function () {
         ->and($fieldsResolved->getValue($entity))->toBeTrue()
         ->and($entity->toArray())->toHaveKey('excerpt');
 
-    $skipped = new class(['id' => 10]) extends \Sleak\Query\PostEntity {};
+    $skipped = new class(['id' => 10]) extends PostEntity {};
     (new ReflectionProperty($skipped, 'withFields'))->setValue($skipped, false);
     (new ReflectionProperty($skipped, 'withMeta'))->setValue($skipped, false);
 

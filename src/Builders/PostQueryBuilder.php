@@ -242,7 +242,7 @@ class PostQueryBuilder
 
         $modelClass = $this->modelClass;
 
-        if ($ids !== [] && function_exists('update_object_term_cache')) {
+        if (function_exists('update_object_term_cache')) {
             update_object_term_cache($ids, $modelClass::postType());
         }
 
