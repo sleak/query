@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-02
+
+- PHP 8.4 is the only supported version.
+- Tests run on Pest 5.3. The WordPress suite installs PHPUnit polyfills 4.0.0 beside Composer, because that release rejects PHPUnit 13.
+
 ## 1.0.2 - 2026-11-30
 
 - Requires PHP 8.3 and Laravel 13, which Acorn 6 already requires. `sleak/support` is installed from Packagist, with no path repository.

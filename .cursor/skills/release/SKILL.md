@@ -10,7 +10,7 @@ description: >-
 
 The package version is the git tag. `composer.json` has no version field. Do not add one.
 
-Query requires PHP `^8.3`, Illuminate `^13`, `roots/acorn` `^6`, and `sleak/support` from Packagist. Do not put a path repository back into `composer.json`.
+Query requires PHP `^8.4`, Illuminate `^13`, `roots/acorn` `^6`, and `sleak/support` from Packagist. Do not put a path repository back into `composer.json`.
 
 ## Before the commit
 

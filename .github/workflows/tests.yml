@@ -11,19 +11,15 @@ env:
 jobs:
     tests:
         runs-on: ubuntu-latest
-        strategy:
-            fail-fast: false
-            matrix:
-                php: ['8.3', '8.4']
 
-        name: PHP ${{ matrix.php }}
+        name: PHP 8.4
 
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@v7
 
             - uses: shivammathur/setup-php@v2
               with:
-                  php-version: ${{ matrix.php }}
+                  php-version: '8.4'
                   coverage: none
                   tools: composer:v2
 
@@ -58,17 +54,25 @@ jobs:
         name: WordPress integration
 
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@v7
 
             - uses: shivammathur/setup-php@v2
               with:
-                  php-version: '8.3'
+                  php-version: '8.4'
                   coverage: none
                   tools: composer:v2
                   extensions: mysqli
 
             - name: Install Composer dependencies
               run: composer update --prefer-dist --no-interaction --with-all-dependencies
+
+            - name: Install PHPUnit polyfills
+              run: |
+                  curl -fsSL -o /tmp/phpunit-polyfills.zip https://codeload.github.com/Yoast/PHPUnit-Polyfills/zip/refs/tags/4.0.0
+                  unzip -q /tmp/phpunit-polyfills.zip -d /tmp/phpunit-polyfills
+                  mkdir -p vendor/yoast
+                  rm -rf vendor/yoast/phpunit-polyfills
+                  mv /tmp/phpunit-polyfills/PHPUnit-Polyfills-4.0.0 vendor/yoast/phpunit-polyfills
 
             - name: Install WordPress test library
               env:
