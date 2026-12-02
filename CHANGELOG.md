@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-02
+
+- The release skill lives in `.agents/skills`. Claude Code reads it through `.claude/skills`.
+
 ## 1.1.0 - 2026-12-02
 
 - PHP 8.4 is the only supported version.
