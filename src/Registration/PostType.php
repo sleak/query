@@ -62,12 +62,27 @@ abstract class PostType
             return;
         }
 
-        add_action('init', [$this, 'registerPostType']);
+        if (function_exists('did_action') && did_action('init')) {
+            $this->registerPostType();
+        } else {
+            add_action('init', [$this, 'registerPostType']);
+        }
+
         add_filter('manage_'.static::$post_type_slug.'_posts_columns', [$this, 'customColumns']);
         add_action('manage_'.static::$post_type_slug.'_posts_custom_column', [$this, 'customColumnContent'], 10, 2);
     }
 
     public function registerPostType(): void
+    {
+        register_post_type(static::$post_type_slug, $this->registrationArgs());
+    }
+
+    /**
+     * The arguments passed to register_post_type(): the statics, then getArgs() on top.
+     *
+     * @return array<string, mixed>
+     */
+    protected function registrationArgs(): array
     {
         $args = [
             'labels' => $this->getLabels(),
@@ -88,7 +103,17 @@ abstract class PostType
             'menu_icon' => static::$menu_icon,
         ];
 
-        register_post_type(static::$post_type_slug, $args);
+        return array_replace($args, $this->getArgs());
+    }
+
+    /**
+     * Any other register_post_type() argument, merged over the statics.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getArgs(): array
+    {
+        return [];
     }
 
     /**

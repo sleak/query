@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Post types and taxonomies register at once when their registration class is built after `init` has fired.
+- `Taxonomy` has `$show_admin_column`, `$show_in_quick_edit`, `$meta_box_cb` and `$sort` statics. The first two still default to `true`.
+- `PostType` and `Taxonomy` merge `getArgs()` over the statics, for any other registration argument.
+- `PostEntity::terms()` takes an `orderby`. `term_order` keeps the assigned order on a taxonomy registered with `sort => true`.
+- Term query results are lists. `WP_Term_Query` could leave gaps in the keys, and `first()` could read a key that was not there.
+
 ## 1.1.1 - 2026-12-02
 
 - The release skill lives in `.agents/skills`. Claude Code reads it through `.claude/skills`.

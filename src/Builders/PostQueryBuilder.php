@@ -99,7 +99,7 @@ class PostQueryBuilder
 
         $hydrated = array_map(function ($post) {
             return $this->hydrate($post);
-        }, $posts);
+        }, array_values($posts));
 
         return new PostCollection($hydrated);
     }

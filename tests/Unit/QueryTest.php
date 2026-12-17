@@ -14,6 +14,8 @@ use Sleak\Query\Exceptions\UnmappedEntityException;
 use Sleak\Query\Fields\AcfFieldResolver;
 use Sleak\Query\Fields\NullFieldResolver;
 use Sleak\Query\PostEntity;
+use Sleak\Query\Registration\PostType;
+use Sleak\Query\Registration\Taxonomy;
 use Sleak\Query\Registry\EntityRegistry;
 use Sleak\Query\TermEntity;
 
@@ -154,4 +156,118 @@ test('discovery reuses the cached registration classes', function () {
         ->and(Genre::taxonomy())->toBe('genre');
 
     EntityRegistry::clear();
+});
+
+test('taxonomy arguments come from the statics and getArgs', function () {
+    $defaults = new class extends Taxonomy
+    {
+        protected static $taxonomy_slug = 'genre';
+
+        protected function getLabels(): array
+        {
+            return [];
+        }
+
+        protected function getDescription(): string
+        {
+            return '';
+        }
+
+        protected function getColumns(): array
+        {
+            return [];
+        }
+
+        public function args(): array
+        {
+            return $this->registrationArgs();
+        }
+    };
+
+    expect($defaults->args())
+        ->toMatchArray(['show_admin_column' => true, 'show_in_quick_edit' => true, 'meta_box_cb' => null])
+        ->not->toHaveKey('sort');
+
+    $fixed = new class extends Taxonomy
+    {
+        protected static $taxonomy_slug = 'country';
+
+        protected static $show_admin_column = false;
+
+        protected static $show_in_quick_edit = false;
+
+        protected static $meta_box_cb = false;
+
+        protected static $sort = true;
+
+        protected function getLabels(): array
+        {
+            return [];
+        }
+
+        protected function getDescription(): string
+        {
+            return '';
+        }
+
+        protected function getColumns(): array
+        {
+            return [];
+        }
+
+        protected function getArgs(): array
+        {
+            return ['show_in_nav_menus' => false, 'public' => false];
+        }
+
+        public function args(): array
+        {
+            return $this->registrationArgs();
+        }
+    };
+
+    expect($fixed->args())->toMatchArray([
+        'show_admin_column' => false,
+        'show_in_quick_edit' => false,
+        'meta_box_cb' => false,
+        'sort' => true,
+        'show_in_nav_menus' => false,
+        'public' => false,
+    ]);
+});
+
+test('post type getArgs is merged over the statics', function () {
+    $type = new class extends PostType
+    {
+        protected static $post_type_slug = 'event';
+
+        protected function getLabels(): array
+        {
+            return [];
+        }
+
+        protected function getDescription(): string
+        {
+            return '';
+        }
+
+        protected function getColumns(): array
+        {
+            return [];
+        }
+
+        protected function getArgs(): array
+        {
+            return ['public' => true, 'template' => [['core/paragraph']]];
+        }
+
+        public function args(): array
+        {
+            return $this->registrationArgs();
+        }
+    };
+
+    expect($type->args())
+        ->toMatchArray(['public' => true, 'template' => [['core/paragraph']]])
+        ->and($type->args()['supports'])->toBe(['title', 'revisions']);
 });

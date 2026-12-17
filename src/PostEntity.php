@@ -182,12 +182,19 @@ abstract class PostEntity
 
     /**
      * Terms for one taxonomy, hydrated through the term map.
+     *
+     * Ordered by name by default, from the object term cache. Any other order
+     * ('term_order', 'none', 'term_id', ...) is passed to wp_get_object_terms().
+     * 'term_order' keeps the order terms were assigned in only when the taxonomy
+     * is registered with sort => true.
      */
-    public function terms(string $taxonomy): TermCollection
+    public function terms(string $taxonomy, string $orderby = 'name'): TermCollection
     {
-        $terms = function_exists('get_the_terms')
-            ? get_the_terms($this->id, $taxonomy)
-            : [];
+        $terms = match (true) {
+            $orderby === 'name' && function_exists('get_the_terms') => get_the_terms($this->id, $taxonomy),
+            $orderby !== 'name' && function_exists('wp_get_object_terms') => wp_get_object_terms($this->id, $taxonomy, ['orderby' => $orderby]),
+            default => [],
+        };
 
         if ($terms === false || is_wp_error($terms) || $terms === [] || ! is_array($terms)) {
             return new TermCollection;

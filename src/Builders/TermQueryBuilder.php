@@ -108,12 +108,7 @@ class TermQueryBuilder
      */
     public function all(array $args = []): TermCollection
     {
-        $query = $this->buildQuery($args);
-        $terms = $query->get_terms();
-
-        if (is_wp_error($terms) || ! is_array($terms)) {
-            $terms = [];
-        }
+        $terms = $this->termsFrom($this->buildQuery($args));
 
         $hydrated = array_map(function ($term) {
             return $this->hydrate($term);
@@ -124,14 +119,9 @@ class TermQueryBuilder
 
     public function first(): ?TermEntity
     {
-        $query = $this->buildQuery(['number' => 1]);
-        $terms = $query->get_terms();
+        $terms = $this->termsFrom($this->buildQuery(['number' => 1]));
 
-        if (is_wp_error($terms) || ! is_array($terms) || $terms === []) {
-            return null;
-        }
-
-        return $this->hydrate($terms[0]);
+        return $terms === [] ? null : $this->hydrate($terms[0]);
     }
 
     /**
@@ -146,11 +136,7 @@ class TermQueryBuilder
             'offset' => ($page - 1) * $perPage,
         ]);
 
-        $terms = $query->get_terms();
-
-        if (is_wp_error($terms) || ! is_array($terms)) {
-            $terms = [];
-        }
+        $terms = $this->termsFrom($query);
 
         $this->queryArgs = $savedQueryArgs;
         $countQuery = $this->buildQuery(['fields' => 'count']);
@@ -217,6 +203,23 @@ class TermQueryBuilder
         $this->queryArgs = [];
 
         return new WP_Term_Query($mergedArgs);
+    }
+
+    /**
+     * WP_Term_Query can unset terms it filters out (for example empty terms in a
+     * hierarchical query), so the result is reindexed into a list.
+     *
+     * @return list<WP_Term>
+     */
+    protected function termsFrom(WP_Term_Query $query): array
+    {
+        $terms = $query->get_terms();
+
+        if (is_wp_error($terms) || ! is_array($terms)) {
+            return [];
+        }
+
+        return array_values($terms);
     }
 
     protected function hydrate(WP_Term $term): TermEntity
