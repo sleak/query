@@ -114,6 +114,8 @@ test('terms keep the assigned order with term_order on a sorted taxonomy', funct
 })->group('integration');
 
 test('term queries return a list when WordPress drops terms', function () {
+    EntityRegistry::useMaps(['post' => Event::class], ['genre' => Genre::class]);
+
     register_taxonomy('genre', 'post', ['hierarchical' => true]);
 
     $empty = wp_insert_term('Aaa empty', 'genre')['term_id'];
