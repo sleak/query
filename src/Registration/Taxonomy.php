@@ -28,18 +28,53 @@ abstract class Taxonomy
     /** @var bool|string */
     protected static $query_var = true;
 
+    /** @var bool */
+    protected static $show_admin_column = true;
+
+    /** @var bool */
+    protected static $show_in_quick_edit = true;
+
+    /**
+     * Null keeps WordPress' term box, false removes it, a callable renders its own.
+     *
+     * @var bool|callable|null
+     */
+    protected static $meta_box_cb = null;
+
+    /**
+     * True stores the order terms are assigned in, for terms($taxonomy, 'term_order').
+     *
+     * @var bool|null
+     */
+    protected static $sort = null;
+
     public function __construct()
     {
         if (! function_exists('add_action')) {
             return;
         }
 
-        add_action('init', [$this, 'registerTaxonomy']);
+        if (function_exists('did_action') && did_action('init')) {
+            $this->registerTaxonomy();
+        } else {
+            add_action('init', [$this, 'registerTaxonomy']);
+        }
+
         add_filter('manage_edit-'.static::$taxonomy_slug.'_columns', [$this, 'customColumns']);
         add_action('manage_'.static::$taxonomy_slug.'_custom_column', [$this, 'customColumnContent'], 10, 3);
     }
 
     public function registerTaxonomy(): void
+    {
+        register_taxonomy(static::$taxonomy_slug, static::$object_type, $this->registrationArgs());
+    }
+
+    /**
+     * The arguments passed to register_taxonomy(): the statics, then getArgs() on top.
+     *
+     * @return array<string, mixed>
+     */
+    protected function registrationArgs(): array
     {
         $args = [
             'labels' => $this->getLabels(),
@@ -50,9 +85,14 @@ abstract class Taxonomy
             'hierarchical' => static::$hierarchical,
             'rewrite' => static::$rewrite,
             'query_var' => static::$query_var,
-            'show_admin_column' => true,
-            'show_in_quick_edit' => true,
+            'show_admin_column' => static::$show_admin_column,
+            'show_in_quick_edit' => static::$show_in_quick_edit,
+            'meta_box_cb' => static::$meta_box_cb,
         ];
+
+        if (static::$sort !== null) {
+            $args['sort'] = static::$sort;
+        }
 
         $restBase = $this->getRestBase();
 
@@ -60,7 +100,17 @@ abstract class Taxonomy
             $args['rest_base'] = $restBase;
         }
 
-        register_taxonomy(static::$taxonomy_slug, static::$object_type, $args);
+        return array_replace($args, $this->getArgs());
+    }
+
+    /**
+     * Any other register_taxonomy() argument, merged over the statics.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getArgs(): array
+    {
+        return [];
     }
 
     /**

@@ -41,7 +41,7 @@ class PostQuery
 
         $posts = array_map(function (WP_Post $post) {
             return PostFactory::make($post, false, false, false);
-        }, $query->get_posts());
+        }, array_values($query->get_posts()));
 
         return new PostCollection($posts);
     }
