@@ -95,6 +95,8 @@ test('registration classes built after init register at once', function () {
 })->group('integration');
 
 test('terms keep the assigned order with term_order on a sorted taxonomy', function () {
+    EntityRegistry::useMaps(['post' => Event::class], ['ranked_country' => Genre::class]);
+
     register_taxonomy('ranked_country', 'post', ['sort' => true]);
 
     $ids = array_map(
