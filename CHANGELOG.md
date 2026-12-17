@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-17
+
 - Post types and taxonomies register at once when their registration class is built after `init` has fired.
 - `Taxonomy` has `$show_admin_column`, `$show_in_quick_edit`, `$meta_box_cb` and `$sort` statics. The first two still default to `true`.
 - `PostType` and `Taxonomy` merge `getArgs()` over the statics, for any other registration argument.
