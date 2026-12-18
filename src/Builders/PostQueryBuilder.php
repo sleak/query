@@ -24,6 +24,30 @@ class PostQueryBuilder
     /**
      * @param  class-string<PostEntity>  $modelClass
      */
+    /**
+     * `WP_Query` arguments for post fields whose column name it does not read.
+     *
+     * @var array<string, string>
+     */
+    protected const POST_FIELD_ARGS = [
+        'ID' => 'p',
+        'post_author' => 'author',
+        'post_name' => 'name',
+        'post_title' => 'title',
+    ];
+
+    /**
+     * `WP_Query` list arguments for `whereIn()` on post fields.
+     *
+     * @var array<string, string>
+     */
+    protected const POST_FIELD_IN_ARGS = [
+        'ID' => 'post__in',
+        'post_author' => 'author__in',
+        'post_name' => 'post_name__in',
+        'post_parent' => 'post_parent__in',
+    ];
+
     public function __construct(string $modelClass)
     {
         $this->modelClass = $modelClass;
@@ -35,7 +59,7 @@ class PostQueryBuilder
     public function where(string $key, mixed $value, string $compare = '=')
     {
         if (in_array($key, static::postFields(), true)) {
-            $this->queryArgs[$key] = $value;
+            $this->queryArgs[static::POST_FIELD_ARGS[$key] ?? $key] = $value;
         } else {
             return $this->whereMeta($key, $value, $compare);
         }
@@ -44,13 +68,22 @@ class PostQueryBuilder
     }
 
     /**
+     * Match any of `$values`. An empty list matches no posts, as it would in SQL;
+     * WordPress itself reads an empty `post__in` as no restriction.
+     *
      * @param  array<int, mixed>  $values
      * @return $this
      */
     public function whereIn(string $key, array $values)
     {
         if (in_array($key, static::postFields(), true)) {
-            $this->queryArgs[$key] = $values;
+            if ($values === []) {
+                $this->queryArgs['post__in'] = [0];
+
+                return $this;
+            }
+
+            $this->queryArgs[static::POST_FIELD_IN_ARGS[$key] ?? $key] = array_values($values);
         } else {
             return $this->whereMeta($key, $values, 'IN');
         }
