@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `whereMeta()` takes a fourth `$type` argument, the cast WordPress compares with (`NUMERIC`, `DATE`, ...).
+- `whereMetaGroup()` and `whereTaxGroup()` add nested `meta_query` and `tax_query` groups joined by `AND` or `OR`.
+- `orderByMeta()` orders by a named meta clause. On posts it combines with `orderBy()` into a list of orders.
+
 ## 1.2.0 - 2026-12-17
 
 - Post types and taxonomies register at once when their registration class is built after `init` has fired.
