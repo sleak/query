@@ -104,6 +104,24 @@ class TermQueryBuilder
     }
 
     /**
+     * Order by a meta value. `WP_Term_Query` takes a single order, so this
+     * replaces any earlier order. Terms without the key are left out.
+     *
+     * @return $this
+     */
+    public function orderByMeta(string $key, string $order = 'ASC', ?string $type = null)
+    {
+        $clause = $this->metaOrderClause($key);
+
+        $this->addMetaClause(MetaQueryGroup::clause($key, null, 'EXISTS', $type), $clause);
+
+        $this->queryArgs['orderby'] = $clause;
+        $this->queryArgs['order'] = strtoupper($order);
+
+        return $this;
+    }
+
+    /**
      * @param  array<string, mixed>  $args
      */
     public function all(array $args = []): TermCollection

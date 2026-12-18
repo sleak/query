@@ -34,7 +34,7 @@ Post::query()->published()->where('featured', true)->paginate();
 
 `withFields()`, `withMeta()`, and `withContent()` control hydration. `first()` always processes content. `paginateIds()` returns serializable IDs.
 
-Scopes are `scope*` methods on the entity. `whereMeta()` omits `value` for `EXISTS` and `NOT EXISTS`.
+Scopes are `scope*` methods on the entity. `whereMeta()` omits `value` for `EXISTS` and `NOT EXISTS` and takes a cast type such as `NUMERIC` or `DATE`. `whereMetaGroup()` and `whereTaxGroup()` nest `AND` and `OR` groups, and `orderByMeta()` orders by a meta value. See [Queries](docs/queries.md).
 
 ACF fields come from `Sleak\Query\Contracts\FieldResolver`. The default is `AcfFieldResolver` when `get_fields()` exists, otherwise `NullFieldResolver`. Bind another implementation in the container.
 
@@ -51,6 +51,7 @@ Registering a post type dispatches `Sleak\Query\Events\PostTypeRegistered`. The 
 ## Documentation
 
 - [Entities](docs/entities.md)
+- [Queries](docs/queries.md)
 - [Discovery](docs/discovery.md)
 - [Commands](docs/commands.md)
 
