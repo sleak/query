@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-18
+
 - `whereMeta()` takes a fourth `$type` argument, the cast WordPress compares with (`NUMERIC`, `DATE`, ...).
 - `whereMetaGroup()` and `whereTaxGroup()` add nested `meta_query` and `tax_query` groups joined by `AND` or `OR`.
 - `orderByMeta()` orders by a named meta clause. On posts it combines with `orderBy()` into a list of orders.
