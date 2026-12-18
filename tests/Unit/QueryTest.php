@@ -39,7 +39,8 @@ test('post fields and meta take different where paths', function () {
     $args = $builder->getQueryArgs();
 
     expect($args['post_status'])->toBe('publish')
-        ->and($args['ID'])->toBe([1, 2])
+        ->and($args['post__in'])->toBe([1, 2])
+        ->and($args)->not->toHaveKey('ID')
         ->and($args['meta_query'][0]['key'])->toBe('featured')
         ->and($args['meta_query'][0]['value'])->toBe('yes');
 });
@@ -270,4 +271,37 @@ test('post type getArgs is merged over the statics', function () {
     expect($type->args())
         ->toMatchArray(['public' => true, 'template' => [['core/paragraph']]])
         ->and($type->args()['supports'])->toBe(['title', 'revisions']);
+});
+
+test('post fields map to the WP_Query arguments that read them', function () {
+    $single = (new PostQueryBuilder(Event::class))
+        ->where('ID', 5)
+        ->where('post_author', 2)
+        ->where('post_name', 'launch')
+        ->where('post_title', 'Launch')
+        ->where('post_parent', 9)
+        ->getQueryArgs();
+
+    $lists = (new PostQueryBuilder(Event::class))
+        ->whereIn('ID', [3 => 5, 4 => 6])
+        ->whereIn('post_author', [2])
+        ->whereIn('post_name', ['launch'])
+        ->whereIn('post_parent', [9])
+        ->whereIn('post_status', ['publish', 'draft'])
+        ->getQueryArgs();
+
+    expect($single)->toBe(['p' => 5, 'author' => 2, 'name' => 'launch', 'title' => 'Launch', 'post_parent' => 9])
+        ->and($lists)->toBe([
+            'post__in' => [5, 6],
+            'author__in' => [2],
+            'post_name__in' => ['launch'],
+            'post_parent__in' => [9],
+            'post_status' => ['publish', 'draft'],
+        ]);
+});
+
+test('whereIn with no values matches no posts', function () {
+    $args = (new PostQueryBuilder(Event::class))->whereIn('post_author', [])->getQueryArgs();
+
+    expect($args)->toBe(['post__in' => [0]]);
 });

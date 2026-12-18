@@ -194,3 +194,23 @@ test('nested meta groups compare dates and keep posts without an end date', func
 
     expect($titles)->toBe(['Ongoing', 'Open', 'Undated']);
 })->group('integration');
+
+test('whereIn and where on ID filter the posts', function () {
+    EntityRegistry::useMaps(['event' => Event::class]);
+
+    if (! post_type_exists('event')) {
+        register_post_type('event', ['public' => true]);
+    }
+
+    $ids = array_map(
+        fn (string $title) => wp_insert_post(['post_type' => 'event', 'post_title' => $title, 'post_status' => 'publish']),
+        ['One', 'Two', 'Three'],
+    );
+
+    $titles = fn ($query) => $query->orderBy('title', 'ASC')->all()->map(fn ($post) => $post->title)->all();
+
+    expect($titles(Event::query()->whereIn('ID', [$ids[0], $ids[2]])))->toBe(['One', 'Three'])
+        ->and($titles(Event::query()->where('ID', $ids[1])))->toBe(['Two'])
+        ->and($titles(Event::query()->whereIn('ID', [])))->toBe([]);
+})->group('integration');
+

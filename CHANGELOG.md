@@ -5,6 +5,7 @@
 - `whereMeta()` takes a fourth `$type` argument, the cast WordPress compares with (`NUMERIC`, `DATE`, ...).
 - `whereMetaGroup()` and `whereTaxGroup()` add nested `meta_query` and `tax_query` groups joined by `AND` or `OR`.
 - `orderByMeta()` orders by a named meta clause. On posts it combines with `orderBy()` into a list of orders.
+- `where()` and `whereIn()` on `ID`, `post_author`, `post_name`, `post_title` and `post_parent` set the `WP_Query` argument that reads them (`p`, `post__in`, `author__in`, ...). `whereIn('ID', ...)` used to set `ID`, which `WP_Query` ignores, so it did not filter. `whereIn()` with no values matches no posts.
 
 ## 1.2.0 - 2026-12-17
 

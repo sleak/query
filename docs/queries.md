@@ -62,3 +62,11 @@ Event::query()
 `WP_Term_Query` takes a single order, so on terms `orderByMeta()` replaces the order.
 
 Distinct value lists and ordering empty values last are not `WP_Query` features and are not part of the builder.
+
+## Post fields
+
+On posts, `where()` and `whereIn()` with a post column set the `WP_Query` argument for it, and any other key becomes a meta clause. `ID` becomes `p` or `post__in`, `post_author` becomes `author` or `author__in`, `post_name` becomes `name` or `post_name__in`, `post_title` becomes `title`, and `post_parent` takes `post_parent__in` for a list. `post_status` and `post_type` take a single value or a list as they are. `whereIn()` with an empty list matches no posts, where WordPress would read an empty `post__in` as no restriction.
+
+```php
+Event::query()->whereIn('ID', $ids)->all();
+```
