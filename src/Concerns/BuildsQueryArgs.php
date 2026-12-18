@@ -86,7 +86,9 @@ trait BuildsQueryArgs
     public function orderBy(string $orderby, string $order = 'DESC')
     {
         if (is_array($this->queryArgs['orderby'] ?? null)) {
-            $this->queryArgs['orderby'][$orderby] = strtoupper($order);
+            foreach ($this->orderFields($orderby) as $field) {
+                $this->queryArgs['orderby'][$field] = strtoupper($order);
+            }
 
             return $this;
         }
@@ -114,8 +116,7 @@ trait BuildsQueryArgs
 
         if (is_string($orderby) && $orderby !== '') {
             $current = strtoupper((string) ($this->queryArgs['order'] ?? 'DESC'));
-            $fields = preg_split('/\s+/', trim($orderby)) ?: [];
-            $orderby = array_fill_keys($fields, $current);
+            $orderby = array_fill_keys($this->orderFields($orderby), $current);
         }
 
         $orderby = is_array($orderby) ? $orderby : [];
@@ -197,11 +198,32 @@ trait BuildsQueryArgs
     }
 
     /**
-     * The `meta_query` clause name `orderByMeta()` uses for a key.
+     * The `meta_query` clause name `orderByMeta()` uses for a key. The same key
+     * keeps its name, and a key that sanitizes to a name already taken by
+     * another key (`event-date` and `event_date`) gets a numbered one.
      */
     protected function metaOrderClause(string $key): string
     {
-        return 'orderby_'.preg_replace('/[^A-Za-z0-9_]/', '_', $key);
+        $base = 'orderby_'.preg_replace('/[^A-Za-z0-9_]/', '_', $key);
+        $clauses = $this->queryArgs['meta_query'] ?? [];
+        $name = $base;
+        $suffix = 2;
+
+        while (is_array($clauses[$name] ?? null) && ($clauses[$name]['key'] ?? null) !== $key) {
+            $name = $base.'_'.$suffix++;
+        }
+
+        return $name;
+    }
+
+    /**
+     * The fields in an `orderby` string. WordPress reads `menu_order title` as two.
+     *
+     * @return list<string>
+     */
+    protected function orderFields(string $orderby): array
+    {
+        return preg_split('/\s+/', trim($orderby), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 
     /**

@@ -49,9 +49,9 @@ An empty string cast to `NUMERIC` is `0`, so `end_date < today` also matches an 
 
 ## Ordering by meta
 
-`orderByMeta(string $key, string $order = 'ASC', ?string $type = null)` adds a named `meta_query` clause, `orderby_{key}`, that checks the key `EXISTS`, and orders by that clause. Entries without the key are left out. It combines with other meta conditions.
+`orderByMeta(string $key, string $order = 'ASC', ?string $type = null)` adds a named `meta_query` clause, `orderby_{key}`, that checks the key `EXISTS`, and orders by that clause. Entries without the key are left out. It combines with other meta conditions. Characters other than letters, digits and `_` become `_` in the name. Two keys that end up with the same name, such as `event-date` and `event_date`, get `orderby_event_date` and `orderby_event_date_2`.
 
-On posts the order becomes a list, so several orders apply in the order they are called. An earlier `orderBy()` stays first, and an `orderBy()` after `orderByMeta()` adds the next order instead of replacing it:
+On posts the order becomes a list, so several orders apply in the order they are called. An earlier `orderBy()` stays first, and an `orderBy()` after `orderByMeta()` adds the next order instead of replacing it. A multi-field `orderBy('menu_order title')` adds each field:
 
 ```php
 Event::query()

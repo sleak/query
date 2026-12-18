@@ -135,6 +135,34 @@ test('orderByMeta keeps an earlier orderBy first and orderBy then adds to the li
     ]);
 });
 
+test('orderBy after orderByMeta adds each field of a multi-field order', function () {
+    $builder = (new PostQueryBuilder(Event::class))
+        ->orderByMeta('start_date', 'DESC')
+        ->orderBy('menu_order  title', 'asc');
+
+    expect($builder->getQueryArgs()['orderby'])->toBe([
+        'orderby_start_date' => 'DESC',
+        'menu_order' => 'ASC',
+        'title' => 'ASC',
+    ]);
+});
+
+test('orderByMeta keeps keys that sanitize to the same clause name apart', function () {
+    $builder = (new PostQueryBuilder(Event::class))
+        ->orderByMeta('event-date', 'DESC')
+        ->orderByMeta('event_date')
+        ->orderByMeta('event-date', 'ASC');
+
+    $args = $builder->getQueryArgs();
+
+    expect($args['meta_query']['orderby_event_date']['key'])->toBe('event-date')
+        ->and($args['meta_query']['orderby_event_date_2']['key'])->toBe('event_date')
+        ->and($args['orderby'])->toBe([
+            'orderby_event_date' => 'ASC',
+            'orderby_event_date_2' => 'ASC',
+        ]);
+});
+
 test('orderBy still replaces the order without orderByMeta', function () {
     $builder = (new PostQueryBuilder(Event::class))->orderBy('date')->orderBy('title', 'asc');
 

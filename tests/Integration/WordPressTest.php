@@ -2,6 +2,7 @@
 
 use App\PostTypes\Event;
 use App\Taxonomies\Genre;
+use Sleak\Query\Builders\MetaQueryGroup;
 use Sleak\Query\Registration\PostType;
 use Sleak\Query\Registration\Taxonomy;
 use Sleak\Query\Registry\EntityRegistry;
@@ -130,4 +131,66 @@ test('term queries return a list when WordPress drops terms', function () {
 
     expect(array_is_list($terms->all()))->toBeTrue()
         ->and($terms->map(fn ($term) => $term->id)->all())->not->toContain($empty);
+})->group('integration');
+
+test('orderByMeta sorts numerically with a NUMERIC type and leaves out posts without the key', function () {
+    EntityRegistry::useMaps(['event' => Event::class]);
+
+    if (! post_type_exists('event')) {
+        register_post_type('event', ['public' => true]);
+    }
+
+    $ids = [];
+
+    foreach (['Ten' => '10', 'Nine' => '9', 'Hundred' => '100'] as $title => $rank) {
+        $ids[$title] = wp_insert_post(['post_type' => 'event', 'post_title' => $title, 'post_status' => 'publish']);
+        update_post_meta($ids[$title], 'rank', $rank);
+    }
+
+    $unranked = wp_insert_post(['post_type' => 'event', 'post_title' => 'Unranked', 'post_status' => 'publish']);
+
+    $ranked = fn () => Event::query()->set('post__in', [...array_values($ids), $unranked]);
+
+    expect($ranked()->orderByMeta('rank', 'ASC', 'NUMERIC')->all()->map(fn ($post) => $post->title)->all())
+        ->toBe(['Nine', 'Ten', 'Hundred'])
+        ->and($ranked()->orderByMeta('rank', 'ASC')->all()->map(fn ($post) => $post->title)->all())
+        ->toBe(['Ten', 'Hundred', 'Nine']);
+})->group('integration');
+
+test('nested meta groups compare dates and keep posts without an end date', function () {
+    EntityRegistry::useMaps(['event' => Event::class]);
+
+    if (! post_type_exists('event')) {
+        register_post_type('event', ['public' => true]);
+    }
+
+    $posts = [
+        'Ongoing' => ['end_date' => '20991231'],
+        'Ended' => ['end_date' => '20000101'],
+        'Open' => ['end_date' => ''],
+        'Undated' => [],
+    ];
+
+    $ids = [];
+
+    foreach ($posts as $title => $meta) {
+        $ids[] = $id = wp_insert_post(['post_type' => 'event', 'post_title' => $title, 'post_status' => 'publish']);
+
+        foreach ($meta as $key => $value) {
+            update_post_meta($id, $key, $value);
+        }
+    }
+
+    $titles = Event::query()
+        ->set('post__in', $ids)
+        ->whereMetaGroup(fn (MetaQueryGroup $query) => $query
+            ->whereMeta('end_date', '20260101', '>=', 'DATE')
+            ->whereMeta('end_date', '')
+            ->whereMeta('end_date', null, 'NOT EXISTS'), 'OR')
+        ->orderBy('title', 'ASC')
+        ->all()
+        ->map(fn ($post) => $post->title)
+        ->all();
+
+    expect($titles)->toBe(['Ongoing', 'Open', 'Undated']);
 })->group('integration');
