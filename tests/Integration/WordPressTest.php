@@ -213,4 +213,3 @@ test('whereIn and where on ID filter the posts', function () {
         ->and($titles(Event::query()->where('ID', $ids[1])))->toBe(['Two'])
         ->and($titles(Event::query()->whereIn('ID', [])))->toBe([]);
 })->group('integration');
-
